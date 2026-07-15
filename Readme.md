@@ -120,7 +120,7 @@ Relationships are enforced via foreign keys with appropriate cascade rules, and 
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@smartsociety.com | Admin@123 |
+| Admin | admin@smartsociety.com | Admin@1 |
 
 Resident and Security accounts are created by the Admin through the application (Residents via the "Create Login" option when adding a resident; Security accounts currently require a direct database insert — see project notes).
 
