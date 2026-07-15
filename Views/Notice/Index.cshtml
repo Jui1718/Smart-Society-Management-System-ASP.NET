@@ -1,0 +1,284 @@
+@model List<SmartSocietyManagementSystem.Models.Notice>
+
+@{
+    ViewData["Title"] = "Notice Board";
+}
+
+<div class="page-header-row d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="page-title"><i class="fa-solid fa-bullhorn"></i> Notice Board</h3>
+        <p class="page-subtitle">Announcements and updates for all residents</p>
+    </div>
+    @if (Context.Session.GetString("RoleName") == "Admin")
+    {
+        <a asp-controller="Notice" asp-action="Add" class="btn btn-primary-add">
+            <i class="fa-solid fa-plus"></i> Post Notice
+        </a>
+    }
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success-custom">
+        <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+@foreach (var notice in Model)
+{
+    <div class="notice-card">
+        <div class="notice-card-header">
+            <div class="notice-title-row">
+                <span class="notice-icon"><i class="fa-solid fa-bullhorn"></i></span>
+                <h5 class="notice-title">@notice.Title</h5>
+                @if (notice.Priority == "Urgent")
+                {
+                    <span class="status-badge status-rejected"><span class="status-dot"></span> Urgent</span>
+                }
+            </div>
+            @if (Context.Session.GetString("RoleName") == "Admin")
+            {
+                <div class="action-btns">
+                    <a asp-controller="Notice" asp-action="Edit" asp-route-id="@notice.NoticeId" class="btn-action btn-edit" title="Edit">
+                        <i class="fa-solid fa-pen"></i>
+                    </a>
+                    <a asp-controller="Notice" asp-action="Delete" asp-route-id="@notice.NoticeId" class="btn-action btn-delete" title="Delete">
+                        <i class="fa-solid fa-trash"></i>
+                    </a>
+                </div>
+            }
+        </div>
+        <p class="notice-meta">
+            Posted on @notice.PostedDate.ToString("dd-MMM-yyyy")
+            @if (notice.ExpiryDate != null)
+            {
+                <span> · Valid until @notice.ExpiryDate.Value.ToString("dd-MMM-yyyy")</span>
+            }
+        </p>
+        <p class="notice-content">@notice.Content</p>
+    </div>
+}
+
+@if (!Model.Any())
+{
+    <div class="data-card">
+        <div class="data-card-body">
+            <div class="empty-state" style="padding: 40px 0;">
+                <i class="fa-solid fa-bullhorn"></i>
+                <p>No notices posted yet.</p>
+            </div>
+        </div>
+    </div>
+}
+
+<style>
+    .page-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-title i {
+        color: #2563eb;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .btn-primary-add {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: #fff;
+        font-weight: 500;
+        font-size: 14px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.18s ease;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        color: #fff;
+    }
+
+    .alert-success-custom {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        color: #15803d;
+        font-size: 14px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .data-card-body {
+        padding: 8px;
+    }
+
+    .notice-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        padding: 20px 22px;
+        margin-bottom: 16px;
+        transition: box-shadow 0.18s ease;
+    }
+
+    .notice-card:hover {
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .notice-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        gap: 12px;
+    }
+
+    .notice-title-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+    }
+
+    .notice-icon {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        flex-shrink: 0;
+    }
+
+    .notice-title {
+        margin: 0;
+        font-size: 16px;
+        font-weight: 700;
+        color: #1e293b;
+    }
+
+    .notice-meta {
+        color: #94a3b8;
+        font-size: 12px;
+        margin: 10px 0 8px 44px;
+    }
+
+    .notice-content {
+        color: #334155;
+        font-size: 14px;
+        margin: 0 0 0 44px;
+        line-height: 1.6;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-rejected {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .status-rejected .status-dot {
+        background: #ef4444;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 8px;
+        flex-shrink: 0;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        transition: all 0.18s ease;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+    }
+
+    .btn-edit:hover {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-delete {
+        color: #ef4444;
+    }
+
+    .btn-delete:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 36px;
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 14px;
+    }
+</style>

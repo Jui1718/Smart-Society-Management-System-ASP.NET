@@ -1,0 +1,330 @@
+@model List<SmartSocietyManagementSystem.Models.Resident>
+
+@{
+    ViewData["Title"] = "Residents";
+    Layout = "_Layout";
+}
+
+<div class="page-header-row d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="page-title"><i class="fa-solid fa-users"></i> Residents</h3>
+        <p class="page-subtitle">Manage all residents in your society</p>
+    </div>
+    <a asp-controller="Resident" asp-action="Add" class="btn btn-primary-add">
+        <i class="fa-solid fa-plus"></i> Add Resident
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert alert-success-custom">
+        <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="data-card">
+    <div class="data-card-body">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Full Name</th>
+                        <th>Email</th>
+                        <th>Phone</th>
+                        <th>Flat</th>
+                        <th>Type</th>
+                        <th>Move-In Date</th>
+                        <th>Status</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var resident in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="resident-name-cell">
+                                    <div class="resident-avatar">@resident.FullName.Substring(0,1).ToUpper()</div>
+                                    <span class="resident-name">@resident.FullName</span>
+                                </div>
+                            </td>
+                            <td class="cell-muted">@resident.Email</td>
+                            <td class="cell-muted">@resident.PhoneNumber</td>
+                            <td><span class="flat-badge">@(resident.Flat?.FlatNumber ?? "-")</span></td>
+                            <td>@resident.ResidentType</td>
+                            <td class="cell-muted">@resident.MoveInDate.ToString("dd-MMM-yyyy")</td>
+                            <td>
+                                @if (resident.Status == "Active")
+                                {
+                                    <span class="status-badge status-active"><span class="status-dot"></span> Active</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-inactive"><span class="status-dot"></span> Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="action-btns">
+                                    <a asp-controller="Resident" asp-action="Edit" asp-route-id="@resident.ResidentId" class="btn-action btn-edit" title="Edit">
+                                        <i class="fa-solid fa-pen"></i>
+                                    </a>
+                                    <a asp-controller="Resident" asp-action="Delete" asp-route-id="@resident.ResidentId" class="btn-action btn-delete" title="Delete">
+                                        <i class="fa-solid fa-trash"></i>
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="empty-row">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-users-slash"></i>
+                                    <p>No residents added yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-title i {
+        color: #2563eb;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .btn-primary-add {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: #fff;
+        font-weight: 500;
+        font-size: 14px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.18s ease;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-primary-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        color: #fff;
+    }
+
+    .alert-success-custom {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        color: #15803d;
+        font-size: 14px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .data-card-body {
+        padding: 8px;
+    }
+
+    .table-custom {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table-custom thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table-custom tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1e293b;
+        vertical-align: middle;
+    }
+
+    .table-custom tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .table-custom tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-custom tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cell-muted {
+        color: #64748b;
+    }
+
+    .resident-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .resident-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .resident-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .flat-badge {
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 8px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-active {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+
+    .status-active .status-dot {
+        background: #22c55e;
+    }
+
+    .status-inactive {
+        background: #f1f5f9;
+        color: #64748b;
+    }
+
+    .status-inactive .status-dot {
+        background: #94a3b8;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        transition: all 0.18s ease;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+    }
+
+    .btn-edit:hover {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-delete {
+        color: #ef4444;
+    }
+
+    .btn-delete:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .empty-row {
+        padding: 48px 0 !important;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 36px;
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 14px;
+    }
+</style>

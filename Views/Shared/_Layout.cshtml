@@ -1,0 +1,450 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>@ViewData["Title"] - Smart Society Management System</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/components.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <style>
+        :root {
+            --sidebar-bg: #0f2a4a;
+            --sidebar-bg-2: #1e3c72;
+            --sidebar-hover: #2a5298;
+            --sidebar-active: #3b82f6;
+            --topbar-bg: #ffffff;
+            --body-bg: #f1f5f9;
+            --text-muted: #64748b;
+            --border-color: #e2e8f0;
+            --primary: #2563eb;
+            --danger: #ef4444;
+            --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.06);
+            --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.08);
+            --shadow-lg: 0 10px 30px rgba(15, 23, 42, 0.12);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background-color: var(--body-bg);
+            color: #1e293b;
+            margin: 0;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .app-wrapper {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            min-height: 100vh;
+            background: linear-gradient(180deg, var(--sidebar-bg-2) 0%, var(--sidebar-bg) 100%);
+            color: #ffffff;
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            flex-shrink: 0;
+            transition: width 0.25s ease;
+            box-shadow: 4px 0 24px rgba(15, 23, 42, 0.12);
+            z-index: 1000;
+        }
+
+        .sidebar::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .sidebar::-webkit-scrollbar-thumb {
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 3px;
+        }
+
+        .sidebar-brand {
+            padding: 22px 22px 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .sidebar-brand .brand-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            color: #fff;
+            box-shadow: 0 6px 16px rgba(37, 99, 235, 0.4);
+        }
+
+        .sidebar-brand h4 {
+            margin: 0;
+            font-size: 18px;
+            font-weight: 700;
+            color: #ffffff;
+            letter-spacing: -0.3px;
+        }
+
+        .sidebar-brand .brand-sub {
+            font-size: 11px;
+            color: rgba(255, 255, 255, 0.55);
+            font-weight: 500;
+            letter-spacing: 0.5px;
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .sidebar nav {
+            padding: 16px 12px;
+        }
+
+        .sidebar nav .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+            color: rgba(255, 255, 255, 0.4);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            padding: 12px 12px 8px;
+        }
+
+        .sidebar a {
+            color: #cbd5e1;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 11px 14px;
+            border-radius: 10px;
+            margin-bottom: 4px;
+            font-size: 14px;
+            font-weight: 500;
+            transition: all 0.18s ease;
+            position: relative;
+        }
+
+        .sidebar a i {
+            width: 20px;
+            text-align: center;
+            font-size: 15px;
+            opacity: 0.85;
+        }
+
+        .sidebar a:hover {
+            background-color: rgba(255, 255, 255, 0.08);
+            color: #ffffff;
+            transform: translateX(2px);
+        }
+
+        .sidebar a.active {
+            background: linear-gradient(90deg, var(--sidebar-active), #2563eb);
+            color: #ffffff;
+            box-shadow: 0 4px 14px rgba(59, 130, 246, 0.4);
+        }
+
+        .sidebar a.active::before {
+            content: '';
+            position: absolute;
+            left: -12px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 4px;
+            height: 22px;
+            background: #60a5fa;
+            border-radius: 0 4px 4px 0;
+        }
+
+        /* Main */
+        .main {
+            flex-grow: 1;
+            min-width: 0;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .topbar {
+            background-color: var(--topbar-bg);
+            padding: 14px 28px;
+            box-shadow: var(--shadow-sm);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 900;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .topbar-page-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #1e293b;
+        }
+
+        .topbar-user {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            object-fit: cover;
+            border: 2px solid var(--border-color);
+        }
+
+        .user-fallback {
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #3b82f6, #2563eb);
+            color: #fff;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+        }
+
+        .user-meta {
+            display: flex;
+            flex-direction: column;
+            line-height: 1.2;
+        }
+
+        .user-meta .name {
+            font-weight: 600;
+            font-size: 14px;
+            color: #1e293b;
+        }
+
+        .user-meta .role {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .btn-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            border-radius: 9px;
+            font-size: 13px;
+            font-weight: 500;
+            transition: all 0.18s ease;
+        }
+
+        .btn-outline-primary {
+            border-color: var(--border-color);
+            color: var(--primary);
+            background: #fff;
+        }
+
+        .btn-outline-primary:hover {
+            background: var(--primary);
+            color: #fff;
+            border-color: var(--primary);
+            box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+        }
+
+        .btn-outline-danger {
+            border-color: var(--border-color);
+            color: var(--danger);
+            background: #fff;
+        }
+
+        .btn-outline-danger:hover {
+            background: var(--danger);
+            color: #fff;
+            border-color: var(--danger);
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.25);
+        }
+
+        .page-content {
+            padding: 28px;
+            flex-grow: 1;
+        }
+
+        /* Mobile toggle */
+        .menu-toggle {
+            display: none;
+            background: none;
+            border: none;
+            font-size: 20px;
+            color: #1e293b;
+            cursor: pointer;
+            padding: 4px 8px;
+        }
+
+        .sidebar-backdrop {
+            display: none;
+            position: fixed;
+            inset: 0;
+            background: rgba(15, 23, 42, 0.5);
+            z-index: 999;
+        }
+
+        @@media (max-width: 992px) {
+            .sidebar {
+                position: fixed;
+                left: 0;
+                top: 0;
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+            }
+
+            .sidebar.open {
+                transform: translateX(0);
+            }
+
+            .sidebar-backdrop.show {
+                display: block;
+            }
+
+            .menu-toggle {
+                display: inline-block;
+            }
+        }
+
+        @@media (max-width: 576px) {
+            .topbar {
+                padding: 12px 16px;
+            }
+
+            .page-content {
+                padding: 16px;
+            }
+
+            .user-meta {
+                display: none;
+            }
+
+            .btn-icon span.btn-label {
+                display: none;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar -->
+        <aside class="sidebar" id="sidebar">
+            <div class="sidebar-brand">
+                <div class="brand-icon"><i class="fa-solid fa-building-shield"></i></div>
+                <div>
+                    <h4>SmartSociety</h4>
+                    <div class="brand-sub">Management System</div>
+                </div>
+            </div>
+            <nav>
+                @{
+                    var currentRole = Context.Session.GetString("RoleName");
+                }
+                @if (currentRole == "Admin")
+                {
+                    <div class="nav-label">Main</div>
+                    <a href="/Home/Index"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    <div class="nav-label">Management</div>
+                    <a href="/Resident/Index"><i class="fa-solid fa-users"></i> Residents</a>
+                    <a href="/Flat/Index"><i class="fa-solid fa-building"></i> Flats</a>
+                    <a href="/Visitor/Index"><i class="fa-solid fa-id-badge"></i> Visitors</a>
+                    <a href="/Complaint/Index"><i class="fa-solid fa-triangle-exclamation"></i> Complaints</a>
+                    <a href="/Maintenance/Index"><i class="fa-solid fa-money-bill"></i> Maintenance</a>
+                    <a href="/Notice/Index"><i class="fa-solid fa-bullhorn"></i> Notices</a>
+                    <a href="/Booking/Index"><i class="fa-solid fa-calendar-check"></i> Bookings</a>
+                    <div class="nav-label">Insights</div>
+                    <a href="/Report/Index"><i class="fa-solid fa-chart-simple"></i> Reports</a>
+                }
+                else if (currentRole == "Resident")
+                {
+                    <div class="nav-label">Main</div>
+                    <a href="/ResidentDashboard/Index"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    <div class="nav-label">Services</div>
+                    <a href="/Complaint/Index"><i class="fa-solid fa-triangle-exclamation"></i> My Complaints</a>
+                    <a href="/Booking/Index"><i class="fa-solid fa-calendar-check"></i> My Bookings</a>
+                    <a href="/Notice/Index"><i class="fa-solid fa-bullhorn"></i> Notices</a>
+                }
+                else if (currentRole == "Security")
+                {
+                    <div class="nav-label">Main</div>
+                    <a href="/SecurityDashboard/Index"><i class="fa-solid fa-gauge"></i> Dashboard</a>
+                    <div class="nav-label">Operations</div>
+                    <a href="/Visitor/Index"><i class="fa-solid fa-id-badge"></i> Visitors</a>
+                }
+            </nav>
+        </aside>
+        <div class="sidebar-backdrop" id="sidebarBackdrop"></div>
+
+        <!-- Main content -->
+        <div class="main">
+            <!-- Top bar -->
+            <header class="topbar">
+                <div class="d-flex align-items-center gap-3">
+                    <button class="menu-toggle" id="menuToggle" aria-label="Toggle menu">
+                        <i class="fa-solid fa-bars"></i>
+                    </button>
+                    <span class="topbar-page-title">@ViewData["Title"]</span>
+                </div>
+                <div class="topbar-user">
+                    @{
+                        var picPath = Context.Session.GetString("ProfilePicturePath");
+                    }
+                    @if (!string.IsNullOrEmpty(picPath))
+                    {
+                        <img src="@picPath" class="user-avatar" alt="profile" />
+                    }
+                    else
+                    {
+                        <div class="user-fallback"><i class="fa-solid fa-user"></i></div>
+                    }
+                    <div class="user-meta">
+                        <span class="name">@Context.Session.GetString("FullName")</span>
+                        <span class="role">@Context.Session.GetString("RoleName")</span>
+                    </div>
+                    <a asp-controller="Profile" asp-action="Index" class="btn btn-icon btn-outline-primary ms-2">
+                        <i class="fa-solid fa-user-gear"></i> <span class="btn-label">My Profile</span>
+                    </a>
+                    <a asp-controller="Account" asp-action="Logout" class="btn btn-icon btn-outline-danger">
+                        <i class="fa-solid fa-right-from-bracket"></i> <span class="btn-label">Logout</span>
+                    </a>
+                </div>
+            </header>
+
+            <!-- Page content -->
+            <main class="page-content">
+                @RenderBody()
+            </main>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        (function () {
+            var toggle = document.getElementById('menuToggle');
+            var sidebar = document.getElementById('sidebar');
+            var backdrop = document.getElementById('sidebarBackdrop');
+            function open() { sidebar.classList.add('open'); backdrop.classList.add('show'); }
+            function close() { sidebar.classList.remove('open'); backdrop.classList.remove('show'); }
+            if (toggle) toggle.addEventListener('click', open);
+            if (backdrop) backdrop.addEventListener('click', close);
+        })();
+    </script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+
+</html>

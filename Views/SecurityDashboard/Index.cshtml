@@ -1,0 +1,370 @@
+@model List<SmartSocietyManagementSystem.Models.Visitor>
+
+@{
+    ViewData["Title"] = "Security Dashboard";
+}
+
+<div class="page-header-row d-flex justify-content-between align-items-center mb-4">
+    <div>
+        <h3 class="page-title"><i class="fa-solid fa-shield-halved"></i> Security Dashboard</h3>
+        <p class="page-subtitle">Manage visitor entries and exits</p>
+    </div>
+    <a asp-controller="Visitor" asp-action="Add" class="btn-primary-add">
+        <i class="fa-solid fa-plus"></i> Add Visitor
+    </a>
+</div>
+
+@if (TempData["SuccessMessage"] != null)
+{
+    <div class="alert-success-custom mb-4">
+        <i class="fa-solid fa-circle-check"></i> @TempData["SuccessMessage"]
+    </div>
+}
+
+<div class="data-card">
+    <div class="data-card-body">
+        <div class="table-responsive">
+            <table class="table table-custom align-middle">
+                <thead>
+                    <tr>
+                        <th>Visitor Name</th>
+                        <th>Phone</th>
+                        <th>Purpose</th>
+                        <th>Flat</th>
+                        <th>Status</th>
+                        <th>Entry Time</th>
+                        <th>Exit Time</th>
+                        <th class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var visitor in Model)
+                    {
+                        <tr>
+                            <td>
+                                <div class="resident-name-cell">
+                                    <div class="resident-avatar">@visitor.VisitorName.Substring(0, 1).ToUpper()</div>
+                                    <span class="resident-name">@visitor.VisitorName</span>
+                                </div>
+                            </td>
+                            <td class="cell-muted">@visitor.PhoneNumber</td>
+                            <td class="cell-muted">@visitor.Purpose</td>
+                            <td><span class="flat-badge">@(visitor.Flat?.FlatNumber ?? "-")</span></td>
+                            <td>
+                                @if (visitor.Status == "Pending")
+                                {
+                                    <span class="status-badge status-pending"><span class="status-dot"></span> Pending</span>
+                                }
+                                else if (visitor.Status == "Approved")
+                                {
+                                    <span class="status-badge status-active"><span class="status-dot"></span> Approved</span>
+                                }
+                                else
+                                {
+                                    <span class="status-badge status-rejected"><span class="status-dot"></span> Rejected</span>
+                                }
+                            </td>
+                            <td class="cell-muted">@(visitor.EntryTime?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                            <td class="cell-muted">@(visitor.ExitTime?.ToString("dd-MMM-yyyy hh:mm tt") ?? "-")</td>
+                            <td class="text-end">
+                                <div class="action-btns">
+                                    @if (visitor.Status == "Pending")
+                                    {
+                                        <form asp-controller="Visitor" asp-action="Approve" asp-route-id="@visitor.VisitorId" method="post" class="d-inline">
+                                            <button type="submit" class="btn-action btn-approve" title="Approve">
+                                                <i class="fa-solid fa-check"></i>
+                                            </button>
+                                        </form>
+                                        <form asp-controller="Visitor" asp-action="Reject" asp-route-id="@visitor.VisitorId" method="post" class="d-inline">
+                                            <button type="submit" class="btn-action btn-delete" title="Reject">
+                                                <i class="fa-solid fa-xmark"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                    @if (visitor.Status == "Approved" && visitor.ExitTime == null)
+                                    {
+                                        <form asp-controller="Visitor" asp-action="MarkExit" asp-route-id="@visitor.VisitorId" method="post" class="d-inline">
+                                            <button type="submit" class="btn-action btn-edit" title="Mark Exit">
+                                                <i class="fa-solid fa-right-from-bracket"></i>
+                                            </button>
+                                        </form>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                    @if (!Model.Any())
+                    {
+                        <tr>
+                            <td colspan="8" class="empty-row">
+                                <div class="empty-state">
+                                    <i class="fa-solid fa-user-slash"></i>
+                                    <p>No visitors recorded yet.</p>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-title i {
+        color: #2563eb;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .btn-primary-add {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        border: none;
+        color: #fff;
+        font-weight: 500;
+        font-size: 14px;
+        padding: 10px 20px;
+        border-radius: 10px;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.18s ease;
+        box-shadow: 0 4px 14px rgba(37, 99, 235, 0.25);
+        text-decoration: none;
+    }
+
+    .btn-primary-add:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 8px 20px rgba(37, 99, 235, 0.35);
+        color: #fff;
+    }
+
+    .alert-success-custom {
+        background: #f0fdf4;
+        border: 1px solid #bbf7d0;
+        border-radius: 12px;
+        color: #15803d;
+        font-size: 14px;
+        padding: 14px 18px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .data-card-body {
+        padding: 8px;
+    }
+
+    .table-custom {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table-custom thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 14px 16px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table-custom tbody td {
+        padding: 14px 16px;
+        border-bottom: 1px solid #f1f5f9;
+        color: #1e293b;
+        vertical-align: middle;
+    }
+
+    .table-custom tbody tr {
+        transition: background 0.15s ease;
+    }
+
+    .table-custom tbody tr:hover {
+        background: #f8fafc;
+    }
+
+    .table-custom tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cell-muted {
+        color: #64748b;
+    }
+
+    .resident-name-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .resident-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 10px;
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+        color: #fff;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 15px;
+        font-weight: 600;
+        flex-shrink: 0;
+    }
+
+    .resident-name {
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .flat-badge {
+        background: #eff6ff;
+        color: #2563eb;
+        font-size: 13px;
+        font-weight: 600;
+        padding: 4px 12px;
+        border-radius: 8px;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-active {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+
+    .status-active .status-dot {
+        background: #22c55e;
+    }
+
+    .status-pending {
+        background: #fffbeb;
+        color: #b45309;
+    }
+
+    .status-pending .status-dot {
+        background: #f59e0b;
+    }
+
+    .status-rejected {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .status-rejected .status-dot {
+        background: #ef4444;
+    }
+
+    .action-btns {
+        display: flex;
+        gap: 8px;
+        justify-content: flex-end;
+    }
+
+    .btn-action {
+        width: 34px;
+        height: 34px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 13px;
+        border: 1px solid #e2e8f0;
+        background: #fff;
+        transition: all 0.18s ease;
+        cursor: pointer;
+    }
+
+    .btn-edit {
+        color: #2563eb;
+    }
+
+    .btn-edit:hover {
+        background: #2563eb;
+        color: #fff;
+        border-color: #2563eb;
+        box-shadow: 0 4px 10px rgba(37, 99, 235, 0.25);
+    }
+
+    .btn-delete {
+        color: #ef4444;
+    }
+
+    .btn-delete:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-approve {
+        color: #16a34a;
+    }
+
+    .btn-approve:hover {
+        background: #16a34a;
+        color: #fff;
+        border-color: #16a34a;
+        box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+    }
+
+    .empty-row {
+        padding: 48px 0 !important;
+    }
+
+    .empty-state {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 12px;
+        color: #94a3b8;
+    }
+
+    .empty-state i {
+        font-size: 36px;
+        opacity: 0.5;
+    }
+
+    .empty-state p {
+        margin: 0;
+        font-size: 14px;
+    }
+</style>

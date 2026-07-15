@@ -1,0 +1,220 @@
+@{
+    ViewData["Title"] = "Reports";
+}
+
+<div class="page-header-row mb-4">
+    <h3 class="page-title"><i class="fa-solid fa-chart-simple"></i> Reports</h3>
+    <p class="page-subtitle">Export society data as PDF or Excel</p>
+</div>
+
+<div class="report-grid">
+    <div class="report-card">
+        <div class="report-card-body">
+            <div class="report-icon-wrap icon-blue">
+                <i class="fa-solid fa-users"></i>
+            </div>
+            <h5 class="report-title">Resident Report</h5>
+            <p class="report-desc">Full list of residents with flat and status details.</p>
+            <div class="report-actions">
+                <a asp-controller="Report" asp-action="ExportResidentPdf" class="btn-export btn-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </a>
+                <a asp-controller="Report" asp-action="ExportResidentExcel" class="btn-export btn-excel">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-card">
+        <div class="report-card-body">
+            <div class="report-icon-wrap icon-green">
+                <i class="fa-solid fa-id-badge"></i>
+            </div>
+            <h5 class="report-title">Visitor Report</h5>
+            <p class="report-desc">Complete visitor log with entry/exit and approval status.</p>
+            <div class="report-actions">
+                <a asp-controller="Report" asp-action="ExportVisitorPdf" class="btn-export btn-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </a>
+                <a asp-controller="Report" asp-action="ExportVisitorExcel" class="btn-export btn-excel">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-card">
+        <div class="report-card-body">
+            <div class="report-icon-wrap icon-amber">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h5 class="report-title">Complaint Report</h5>
+            <p class="report-desc">All complaints with category and resolution status.</p>
+            <div class="report-actions">
+                <a asp-controller="Report" asp-action="ExportComplaintPdf" class="btn-export btn-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </a>
+                <a asp-controller="Report" asp-action="ExportComplaintExcel" class="btn-export btn-excel">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <div class="report-card">
+        <div class="report-card-body">
+            <div class="report-icon-wrap icon-violet">
+                <i class="fa-solid fa-money-bill"></i>
+            </div>
+            <h5 class="report-title">Maintenance Report</h5>
+            <p class="report-desc">Payment records with billing month and due dates.</p>
+            <div class="report-actions">
+                <a asp-controller="Report" asp-action="ExportMaintenancePdf" class="btn-export btn-pdf">
+                    <i class="fa-solid fa-file-pdf"></i> PDF
+                </a>
+                <a asp-controller="Report" asp-action="ExportMaintenanceExcel" class="btn-export btn-excel">
+                    <i class="fa-solid fa-file-excel"></i> Excel
+                </a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .page-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .page-title i {
+        color: #2563eb;
+    }
+
+    .page-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .report-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+        gap: 20px;
+    }
+
+    .report-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        transition: all 0.2s ease;
+    }
+
+    .report-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 12px 28px rgba(15, 23, 42, 0.1);
+    }
+
+    .report-card-body {
+        padding: 24px;
+        display: flex;
+        flex-direction: column;
+        align-items: flex-start;
+    }
+
+    .report-icon-wrap {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        margin-bottom: 16px;
+    }
+
+    .icon-blue {
+        background: #eff6ff;
+        color: #2563eb;
+    }
+
+    .icon-green {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+
+    .icon-amber {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .icon-violet {
+        background: #f5f3ff;
+        color: #7c3aed;
+    }
+
+    .report-title {
+        font-weight: 700;
+        font-size: 17px;
+        color: #1e293b;
+        margin: 0 0 6px;
+    }
+
+    .report-desc {
+        font-size: 13px;
+        color: #64748b;
+        line-height: 1.5;
+        margin: 0 0 20px;
+    }
+
+    .report-actions {
+        display: flex;
+        gap: 10px;
+        margin-top: auto;
+    }
+
+    .btn-export {
+        font-size: 13px;
+        font-weight: 600;
+        padding: 8px 16px;
+        border-radius: 9px;
+        display: inline-flex;
+        align-items: center;
+        gap: 7px;
+        transition: all 0.18s ease;
+        text-decoration: none;
+        border: 1.5px solid;
+    }
+
+    .btn-pdf {
+        color: #ef4444;
+        border-color: #fecaca;
+        background: #fff;
+    }
+
+    .btn-pdf:hover {
+        background: #ef4444;
+        color: #fff;
+        border-color: #ef4444;
+        box-shadow: 0 4px 10px rgba(239, 68, 68, 0.25);
+    }
+
+    .btn-excel {
+        color: #16a34a;
+        border-color: #bbf7d0;
+        background: #fff;
+    }
+
+    .btn-excel:hover {
+        background: #16a34a;
+        color: #fff;
+        border-color: #16a34a;
+        box-shadow: 0 4px 10px rgba(22, 163, 74, 0.25);
+    }
+</style>

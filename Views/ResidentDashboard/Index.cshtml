@@ -1,0 +1,394 @@
+@{
+    ViewData["Title"] = "My Dashboard";
+    var resident = ViewBag.Resident as SmartSocietyManagementSystem.Models.Resident;
+    var recentNotices = ViewBag.RecentNotices as List<SmartSocietyManagementSystem.Models.Notice>;
+    var myPayments = ViewBag.MyPayments as List<SmartSocietyManagementSystem.Models.MaintenancePayment>;
+    var pendingDues = myPayments?.Where(p => p.Status == "Pending").Sum(p => p.Amount) ?? 0;
+}
+
+<div class="form-header mb-4">
+    <h3 class="form-title"><i class="fa-solid fa-gauge"></i> Welcome, @resident?.FullName</h3>
+    <p class="form-subtitle">Here's what's happening in your society</p>
+</div>
+
+<div class="dash-grid mb-4">
+    <div class="data-card">
+        <div class="data-card-body dash-card-body">
+            <h5 class="section-title"><i class="fa-solid fa-house"></i> My Details</h5>
+            <div class="detail-grid">
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fa-solid fa-building"></i> Flat</span>
+                    <span class="detail-value">@(resident?.Flat?.FlatNumber ?? "-")</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fa-solid fa-user-tag"></i> Type</span>
+                    <span class="detail-value">@resident?.ResidentType</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fa-solid fa-phone"></i> Phone</span>
+                    <span class="detail-value">@resident?.PhoneNumber</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fa-solid fa-envelope"></i> Email</span>
+                    <span class="detail-value">@resident?.Email</span>
+                </div>
+                <div class="detail-row">
+                    <span class="detail-label"><i class="fa-solid fa-calendar"></i> Move-In Date</span>
+                    <span class="detail-value">@resident?.MoveInDate.ToString("dd-MMM-yyyy")</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="data-card">
+        <div class="data-card-body dash-card-body">
+            <h5 class="section-title"><i class="fa-solid fa-bullhorn"></i> Recent Notices</h5>
+            @if (recentNotices != null && recentNotices.Any())
+            {
+                @foreach (var notice in recentNotices)
+                {
+                    <div class="notice-item">
+                        <div class="notice-item-header">
+                            <strong>@notice.Title</strong>
+                            @if (notice.Priority == "Urgent")
+                            {
+                                <span class="status-badge status-urgent"><span class="status-dot"></span> Urgent</span>
+                            }
+                        </div>
+                        <span class="notice-date">@notice.PostedDate.ToString("dd-MMM-yyyy")</span>
+                    </div>
+                }
+            }
+            else
+            {
+                <p class="empty-text">No notices posted yet.</p>
+            }
+        </div>
+    </div>
+</div>
+
+<div class="data-card mb-4">
+    <div class="data-card-body dash-card-body">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+            <h5 class="section-title mb-0"><i class="fa-solid fa-money-bill"></i> My Maintenance</h5>
+            @if (pendingDues > 0)
+            {
+                <span class="status-badge status-urgent"><span class="status-dot"></span> Pending Dues: ₹@pendingDues.ToString("N2")</span>
+            }
+            else
+            {
+                <span class="status-badge status-paid"><span class="status-dot"></span> No Pending Dues</span>
+            }
+        </div>
+        @if (myPayments != null && myPayments.Any())
+        {
+            <div class="table-responsive">
+                <table class="table table-custom align-middle mb-0">
+                    <thead>
+                        <tr>
+                            <th>Billing Month</th>
+                            <th>Amount</th>
+                            <th>Due Date</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var payment in myPayments)
+                        {
+                            <tr>
+                                <td class="cell-muted">@payment.BillingMonth</td>
+                                <td class="cell-muted">₹@payment.Amount.ToString("N2")</td>
+                                <td class="cell-muted">@payment.DueDate.ToString("dd-MMM-yyyy")</td>
+                                <td>
+                                    @if (payment.Status == "Paid")
+                                    {
+                                        <span class="status-badge status-paid"><span class="status-dot"></span> Paid</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="status-badge status-pending"><span class="status-dot"></span> Pending</span>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <p class="empty-text">No maintenance bills yet.</p>
+        }
+    </div>
+</div>
+
+<div class="quick-actions">
+    <a asp-controller="Complaint" asp-action="Index" class="quick-action-card action-danger">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+        <span>My Complaints</span>
+    </a>
+    <a asp-controller="Booking" asp-action="Index" class="quick-action-card action-primary">
+        <i class="fa-solid fa-calendar-check"></i>
+        <span>My Bookings</span>
+    </a>
+    <a asp-controller="Profile" asp-action="Index" class="quick-action-card action-neutral">
+        <i class="fa-solid fa-user-gear"></i>
+        <span>My Profile</span>
+    </a>
+</div>
+
+<style>
+    .form-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .form-title i {
+        color: #2563eb;
+    }
+
+    .form-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    .dash-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 20px;
+    }
+
+    .data-card {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        overflow: hidden;
+    }
+
+    .dash-card-body {
+        padding: 22px;
+    }
+
+    .section-title {
+        font-size: 15px;
+        font-weight: 700;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 16px;
+    }
+
+    .section-title i {
+        color: #2563eb;
+    }
+
+    .detail-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 10px;
+    }
+
+    .detail-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px;
+        background: #f8fafc;
+        border-radius: 10px;
+        border: 1px solid #f1f5f9;
+    }
+
+    .detail-label {
+        font-size: 13px;
+        font-weight: 600;
+        color: #64748b;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .detail-value {
+        font-size: 14px;
+        font-weight: 600;
+        color: #1e293b;
+    }
+
+    .notice-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .notice-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .notice-item-header {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        margin-bottom: 4px;
+    }
+
+    .notice-item-header strong {
+        font-size: 14px;
+        color: #1e293b;
+    }
+
+    .notice-date {
+        font-size: 12px;
+        color: #94a3b8;
+    }
+
+    .empty-text {
+        color: #94a3b8;
+        font-size: 14px;
+        margin: 0;
+    }
+
+    .table-custom {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table-custom thead th {
+        background: #f8fafc;
+        color: #64748b;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 12px 14px;
+        border-bottom: 2px solid #e2e8f0;
+    }
+
+    .table-custom tbody td {
+        padding: 12px 14px;
+        border-bottom: 1px solid #f1f5f9;
+        vertical-align: middle;
+    }
+
+    .table-custom tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .cell-muted {
+        color: #64748b;
+    }
+
+    .status-badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 4px 12px;
+        border-radius: 20px;
+    }
+
+    .status-dot {
+        width: 7px;
+        height: 7px;
+        border-radius: 50%;
+    }
+
+    .status-paid {
+        background: #f0fdf4;
+        color: #16a34a;
+    }
+
+    .status-paid .status-dot {
+        background: #22c55e;
+    }
+
+    .status-pending {
+        background: #fffbeb;
+        color: #d97706;
+    }
+
+    .status-pending .status-dot {
+        background: #f59e0b;
+    }
+
+    .status-urgent {
+        background: #fef2f2;
+        color: #dc2626;
+    }
+
+    .status-urgent .status-dot {
+        background: #ef4444;
+    }
+
+    .quick-actions {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 16px;
+    }
+
+    .quick-action-card {
+        background: #fff;
+        border-radius: 16px;
+        border: 1px solid #e2e8f0;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        padding: 22px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 10px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 14px;
+        transition: all 0.18s ease;
+    }
+
+    .quick-action-card:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.1);
+    }
+
+    .quick-action-card i {
+        font-size: 22px;
+    }
+
+    .action-danger {
+        color: #dc2626;
+    }
+
+    .action-danger i {
+        color: #ef4444;
+    }
+
+    .action-primary {
+        color: #2563eb;
+    }
+
+    .action-primary i {
+        color: #3b82f6;
+    }
+
+    .action-neutral {
+        color: #475569;
+    }
+
+    .action-neutral i {
+        color: #64748b;
+    }
+
+    @@media (max-width: 768px) {
+        .dash-grid {
+            grid-template-columns: 1fr;
+        }
+
+        .quick-actions {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>

@@ -1,0 +1,287 @@
+﻿@model SmartSocietyManagementSystem.ViewModels.DashboardViewModel
+
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<div class="dashboard">
+    <div class="dash-header mb-4">
+        <h3 class="dash-title"><i class="fa-solid fa-gauge"></i> Dashboard</h3>
+        <p class="dash-subtitle">Overview of your society at a glance</p>
+    </div>
+
+    <!-- Stat cards -->
+    <div class="row g-3 mb-2">
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card stat-blue">
+                <div class="stat-icon"><i class="fa-solid fa-users"></i></div>
+                <div class="stat-body">
+                    <span class="stat-label">Total Residents</span>
+                    <span class="stat-value">@Model.TotalResidents</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card stat-indigo">
+                <div class="stat-icon"><i class="fa-solid fa-building"></i></div>
+                <div class="stat-body">
+                    <span class="stat-label">Total Flats</span>
+                    <span class="stat-value">@Model.TotalFlats</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card stat-green">
+                <div class="stat-icon"><i class="fa-solid fa-id-badge"></i></div>
+                <div class="stat-body">
+                    <span class="stat-label">Total Visitors</span>
+                    <span class="stat-value">@Model.TotalVisitors</span>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-xl-3">
+            <div class="stat-card stat-red">
+                <div class="stat-icon"><i class="fa-solid fa-triangle-exclamation"></i></div>
+                <div class="stat-body">
+                    <span class="stat-label">Pending Complaints</span>
+                    <span class="stat-value">@Model.PendingComplaints</span>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Maintenance + Notices -->
+    <div class="row g-3 mt-1">
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="panel-title"><i class="fa-solid fa-money-bill"></i> Monthly Maintenance Collected</div>
+                    <div class="maintenance-amount">₹@Model.MonthlyMaintenanceCollected.ToString("N2")</div>
+                    <div class="maintenance-note">Collected this month</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="panel">
+                <div class="panel-body">
+                    <div class="panel-title"><i class="fa-solid fa-bullhorn"></i> Recent Notices</div>
+                    @if (Model.RecentNotices != null && Model.RecentNotices.Any())
+                    {
+                        <div class="notice-list">
+                            @foreach (var notice in Model.RecentNotices)
+                            {
+                                <div class="notice-item">
+                                    <div class="notice-row">
+                                        <strong class="notice-title">@notice.Title</strong>
+                                        @if (notice.Priority == "Urgent")
+                                        {
+                                            <span class="badge badge-urgent">Urgent</span>
+                                        }
+                                    </div>
+                                    <small class="notice-date">@notice.PostedDate.ToString("dd-MMM-yyyy")</small>
+                                </div>
+                            }
+                        </div>
+                    }
+                    else
+                    {
+                        <p class="empty-text">No notices posted yet.</p>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<style>
+    .dash-title {
+        font-weight: 700;
+        font-size: 22px;
+        color: #1e293b;
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .dash-title i {
+        color: #2563eb;
+    }
+
+    .dash-subtitle {
+        color: #64748b;
+        font-size: 14px;
+        margin: 4px 0 0;
+    }
+
+    /* Stat cards */
+    .stat-card {
+        border-radius: 16px;
+        padding: 22px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        color: #fff;
+        position: relative;
+        overflow: hidden;
+        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        height: 100%;
+    }
+
+    .stat-card:hover {
+        transform: translateY(-3px);
+        box-shadow: 0 14px 32px rgba(15, 23, 42, 0.18);
+    }
+
+    .stat-card::after {
+        content: '';
+        position: absolute;
+        right: -20px;
+        bottom: -20px;
+        width: 90px;
+        height: 90px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.1);
+    }
+
+    .stat-blue {
+        background: linear-gradient(135deg, #3b82f6, #2563eb);
+    }
+
+    .stat-indigo {
+        background: linear-gradient(135deg, #1e3c72, #0f2a4a);
+    }
+
+    .stat-green {
+        background: linear-gradient(135deg, #22c55e, #16a34a);
+    }
+
+    .stat-red {
+        background: linear-gradient(135deg, #ef4444, #dc2626);
+    }
+
+    .stat-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 14px;
+        background: rgba(255, 255, 255, 0.2);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 22px;
+        flex-shrink: 0;
+    }
+
+    .stat-body {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .stat-label {
+        font-size: 13px;
+        font-weight: 500;
+        opacity: 0.9;
+    }
+
+    .stat-value {
+        font-size: 30px;
+        font-weight: 700;
+        line-height: 1.1;
+        margin-top: 2px;
+    }
+
+    /* Panels */
+    .panel {
+        background: #fff;
+        border-radius: 16px;
+        box-shadow: 0 4px 16px rgba(15, 23, 42, 0.06);
+        border: 1px solid #e2e8f0;
+        height: 100%;
+    }
+
+    .panel-body {
+        padding: 22px;
+    }
+
+    .panel-title {
+        font-size: 15px;
+        font-weight: 600;
+        color: #1e293b;
+        display: flex;
+        align-items: center;
+        gap: 9px;
+        margin-bottom: 16px;
+    }
+
+    .panel-title i {
+        color: #2563eb;
+    }
+
+    .maintenance-amount {
+        font-size: 34px;
+        font-weight: 700;
+        color: #16a34a;
+        line-height: 1.1;
+    }
+
+    .maintenance-note {
+        color: #64748b;
+        font-size: 13px;
+        margin-top: 6px;
+    }
+
+    /* Notices */
+    .notice-list {
+        display: flex;
+        flex-direction: column;
+    }
+
+    .notice-item {
+        padding: 12px 0;
+        border-bottom: 1px solid #f1f5f9;
+    }
+
+    .notice-item:last-child {
+        border-bottom: none;
+        padding-bottom: 0;
+    }
+
+    .notice-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+    }
+
+    .notice-title {
+        font-size: 14px;
+        color: #1e293b;
+    }
+
+    .notice-date {
+        color: #94a3b8;
+        font-size: 12px;
+        display: block;
+        margin-top: 3px;
+    }
+
+    .badge-urgent {
+        background: #ef4444;
+        color: #fff;
+        font-size: 11px;
+        font-weight: 600;
+        padding: 4px 10px;
+        border-radius: 20px;
+    }
+
+    .empty-text {
+        color: #94a3b8;
+        font-size: 14px;
+        margin: 0;
+    }
+</style>
